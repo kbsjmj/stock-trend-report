@@ -32,6 +32,8 @@ ul { margin:3px 0; padding-left:1.2em; } li { margin-bottom:2px; }
 .pbrk span { position:absolute; right:0; top:-9px; background:#fff; color:#d92d20; font-size:8pt; padding:0 4px; }
 @media print { .pbrk { display:none; } }
 .disc { color:#5d6878; font-size:8.5pt; border-top:1px solid #dde2ea; padding-top:6px; margin-top:14px; }
+.badge { display:inline-block; font-size:7.5pt; padding:0 4px; border-radius:2px; white-space:nowrap; }
+.b-ok { background:#e6f4ea; color:#137333; } .b-calc { background:#e8eef7; color:#17375c; } .b-na { background:#f1f3f4; color:#5d6878; }
 '''
 
 
@@ -73,6 +75,36 @@ def _ul(items):
     return '<ul>' + ''.join(_li(x) for x in items) + '</ul>'
 US_HTML = _ul(_N['us'])
 KR_HTML = _ul(_N['kr'])
+
+# 7절 주요 증시 일정 (작성일 ~ 8일 뒤, 미국·국내). 데이터는 schedule_week.py가 계산한다.
+import sys as _sys
+_sys.path.insert(0, _HERE)
+from schedule_week import build_schedule as _build_schedule
+_SCHED_BADGE = {'ok': 'b-ok', 'calc': 'b-calc', 'na': 'b-na'}
+def _sched_html(write_date):
+    rows, s, e = _build_schedule(write_date)
+    head = ('<th class="l">구분</th><th class="l">일자</th><th class="l">시간 (KST)</th>'
+            '<th class="l">일정·이벤트</th><th class="l">시장 관찰 포인트</th><th class="l">확인 상태</th>')
+    body = []
+    for r in rows:
+        if r['time']:
+            tcell = r['time'] + (f'<br><span class="tk">{_html.escape(r["time_note"])}</span>' if r['time_note'] else '')
+        else:
+            tcell = _html.escape(r['time_note'])
+        item = f'<b>{_html.escape(r["item"])}</b>' + (f' <span class="tk">{_html.escape(r["detail"])}</span>' if r['detail'] else '')
+        status = (f'<span class="badge {_SCHED_BADGE[r["kind"]]}">{_html.escape(r["status"])}</span>'
+                  f'<br><span class="tk">{_html.escape(r["source"])}</span>')
+        body.append(f'<tr><td class="l">{_html.escape(r["country"])}</td><td class="l">{r["day"]}</td>'
+                    f'<td class="l">{tcell}</td><td class="l">{item}</td>'
+                    f'<td class="l">{_html.escape(r["watch"])}</td><td class="l">{status}</td></tr>')
+    if not body:
+        body.append('<tr><td class="l" colspan="6">해당 기간 발표·만기 일정 없음</td></tr>')
+    note = (f'<p class="note">작성일 당일부터 8일 뒤까지({s:%m/%d} ~ {e:%m/%d})의 미국·국내 발표·만기 일정을 날짜순으로 정리했습니다. '
+            f'국내 일정은 한국 시간, 미국 발표는 한국 시간과 미국 동부 시간(ET)을 함께 적었습니다. '
+            f'확인 상태 기준: 확인 = 공식 발표 일정에서 날짜를 확인함 · 규칙 계산 = 셋째 금요일·둘째 목요일 등 규칙으로 계산함(거래소 공지는 재확인하지 않음). '
+            f'날짜가 확인되지 않은 항목은 넣지 않았습니다.</p>')
+    return note + tbl(head, ''.join(body), [44, 58, 62, 150, 140, 74])
+SCHED_HTML = _sched_html(WRITE_DATE)
 
 BODY = f'''
 <h1>증시추세분석 ({WRITE_DATE})</h1>
@@ -154,8 +186,14 @@ BODY = f'''
 <p class="note">정정: "레이보우로보틱스"는 "레인보우로보틱스", "알테오진"은 "알테오젠", "지투바이오"는 KRX 등록명 "지투지바이오"(456160)로 표기했습니다. 스피어(347700)는 코스닥 등록명 그대로입니다.</p>
 
 <div class="keep">
-<h2><span class="secnum">&nbsp;7&nbsp;</span>. 보고서 작성 출처</h2>
+<h2><span class="secnum">&nbsp;7&nbsp;</span>. 주요 증시 일정 (미국·국내)</h2>
+{SCHED_HTML}
+</div>
+
+<div class="keep">
+<h2><span class="secnum">&nbsp;8&nbsp;</span>. 보고서 작성 출처</h2>
 <ul class="src">
+<li>미국 노동부(BLS) 2026년 발표 일정 (12월 목록 수정일 2026-12-07): <a href="https://www.bls.gov/schedule/2026/home.htm">bls.gov/schedule/2026/home.htm</a></li>
 <li>한국거래소 정보데이터시스템 (지수, 투자자별 수급, 전 종목 시세, 순매수, 관심 종목): <a href="http://data.krx.co.kr">data.krx.co.kr</a>, 조회 도구 pykrx 1.2.9</li>
 <li>Yahoo Finance (미국 지수, 경제지표, 미국 관심 종목, 차트): <a href="https://finance.yahoo.com">finance.yahoo.com</a></li>
 <li>키움증권 REST API (국내 지수 코스피·코스닥 시세·차트, ka20006): KRX 공식 마감치와 일치 확인</li>
