@@ -32,7 +32,7 @@ ul { margin:3px 0; padding-left:1.2em; } li { margin-bottom:2px; }
 .pbrk span { position:absolute; right:0; top:-9px; background:#fff; color:#d92d20; font-size:8pt; padding:0 4px; }
 @media print { .pbrk { display:none; } }
 .disc { color:#5d6878; font-size:8.5pt; border-top:1px solid #dde2ea; padding-top:6px; margin-top:14px; }
-.badge { display:inline-block; font-size:7.5pt; padding:0 4px; border-radius:2px; white-space:nowrap; }
+.badge { display:inline-block; font-size:7.5pt; padding:0 4px; border-radius:2px; line-height:1.4; }
 .b-ok { background:#e6f4ea; color:#137333; } .b-calc { background:#e8eef7; color:#17375c; } .b-na { background:#f1f3f4; color:#5d6878; }
 '''
 
@@ -88,21 +88,20 @@ def _sched_html(write_date):
     body = []
     for r in rows:
         if r['time']:
-            tcell = r['time'] + (f'<br><span class="tk">{_html.escape(r["time_note"])}</span>' if r['time_note'] else '')
+            tcell = f"{r['time']} ({_html.escape(r['time_note'])})" if r['time_note'] else r['time']
         else:
             tcell = _html.escape(r['time_note'])
         item = f'<b>{_html.escape(r["item"])}</b>' + (f' <span class="tk">{_html.escape(r["detail"])}</span>' if r['detail'] else '')
-        status = (f'<span class="badge {_SCHED_BADGE[r["kind"]]}">{_html.escape(r["status"])}</span>'
-                  f'<br><span class="tk">{_html.escape(r["source"])}</span>')
+        status = f'<span class="badge {_SCHED_BADGE[r["kind"]]}">{_html.escape(r["status"])}</span>'
         body.append(f'<tr><td class="l">{_html.escape(r["country"])}</td><td class="l">{r["day"]}</td>'
                     f'<td class="l">{tcell}</td><td class="l">{item}</td>'
                     f'<td class="l">{_html.escape(r["watch"])}</td><td class="l">{status}</td></tr>')
     if not body:
         body.append('<tr><td class="l" colspan="6">해당 기간 발표·만기 일정 없음</td></tr>')
-    note = (f'<p class="note">작성일 당일부터 8일 뒤까지({s:%m/%d} ~ {e:%m/%d})의 미국·국내 발표·만기 일정을 날짜순으로 정리했습니다. '
+    note = (f'<p class="note">작성일 이후 미국과 국내 증시에 영향을 줄 발표·만기 일정을 날짜순으로 정리했습니다({s:%m/%d} ~ {e:%m/%d}). '
             f'국내 일정은 한국 시간, 미국 발표는 한국 시간과 미국 동부 시간(ET)을 함께 적었습니다. '
-            f'확인 상태 기준: 확인 = 공식 발표 일정에서 날짜를 확인함 · 규칙 계산 = 셋째 금요일·둘째 목요일 등 규칙으로 계산함(거래소 공지는 재확인하지 않음). '
-            f'날짜가 확인되지 않은 항목은 넣지 않았습니다.</p>')
+            f'확인 상태: 확인 · BLS 발표 일정 = 공식 발표 일정에서 날짜 확인 / 규칙 계산 = 셋째 금요일·둘째 목요일 등 규칙으로 계산. '
+            f'날짜가 확인되지 않은 일정은 넣지 않았습니다.</p>')
     return note + tbl(head, ''.join(body), [44, 58, 62, 150, 140, 74])
 SCHED_HTML = _sched_html(WRITE_DATE)
 

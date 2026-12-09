@@ -23,12 +23,12 @@ US_HOLIDAYS = {date(2026, 6, 19), date(2026, 7, 3), date(2026, 9, 7), date(2026,
 DAYS_AHEAD = 8
 
 WATCH = {
-    '소비자물가지수(CPI)': '물가 흐름 확인. 금리 기대 변화에 영향 가능.',
+    '소비자물가지수(CPI)': '물가 흐름 확인. 예상과 다르면 금리 기대 변화 가능.',
     '생산자물가지수(PPI)': '도매 물가 흐름. CPI 해석에 함께 쓰임.',
     '수입·수출물가지수': '수입·수출 물가 흐름 참고 지표.',
     '고용보고서(Employment Situation)': '고용 흐름 확인. 금리 기대와 직결.',
-    '쿼드러플 위칭': '지수 선물·옵션 만기 집중. 거래량과 변동성 확대 가능.',
-    '코스피200 선물·옵션 동시만기': '선물·옵션 만기 수급. 프로그램 매매 영향 가능.',
+    '정기 옵션 만기': '만기 전후 변동성 확대 가능성. 지수 선물·옵션 거래 집중.',
+    '코스피200 선물·옵션 동시만기': '만기일 수급과 지수 변동성 확대 가능성. 프로그램 매매 영향.',
     '주간 신규 실업수당 청구건수': '고용 둔화 신호 여부. 주간 추세 변화를 본다.',
 }
 
@@ -60,7 +60,7 @@ def _row(dt_et, country, item, detail, status, status_kind, source, time_note=''
     return {
         'k': k, 'day': day, 'time': hm, 'time_note': time_note,
         'country': country, 'item': item, 'detail': detail,
-        'watch': WATCH.get(item, ''), 'status': status, 'kind': status_kind, 'source': source,
+        'watch': WATCH.get(item, WATCH.get('정기 옵션 만기', '') if '옵션 만기' in item else ''), 'status': status, 'kind': status_kind, 'source': source,
     }
 
 
@@ -78,8 +78,8 @@ def build_schedule(write_date):
             hh, mm = map(int, rec['time_et'].split(':'))
             dt_et = datetime(d.year, d.month, d.day, hh, mm, tzinfo=ET)
             ref = datetime.strptime(rec['ref_month'], '%Y-%m').month
-            rows.append(_row(dt_et, '미국', rec['item'], f"{ref}월 분 발표", '확인', 'ok',
-                             'BLS 2026 발표 일정', '08:30 ET'))
+            rows.append(_row(dt_et, '미국', rec['item'], f"{ref}월 분 발표", '확인 · BLS 발표 일정', 'ok',
+                             'BLS 발표 일정', '08:30 ET'))
 
     # 쿼드러플 위칭 (3·6·9·12월 셋째 금요일)
     for y in {start.year, end.year}:
@@ -89,7 +89,7 @@ def build_schedule(write_date):
                 wf = _prev_trading_day(wf)
             if start <= wf <= end:
                 dt_et = datetime(wf.year, wf.month, wf.day, 16, 0, tzinfo=ET)
-                rows.append(_row(dt_et, '미국', '쿼드러플 위칭', '', '규칙 계산', 'calc',
+                rows.append(_row(dt_et, '미국', f'{m}월 정기 옵션 만기 (셋째 주 금요일)', '', '규칙 계산', 'calc',
                                  '셋째 금요일 규칙 계산', '장 마감 기준'))
 
     # 미국 주간 실업수당 청구건수 (매주 목요일)
@@ -111,8 +111,8 @@ def build_schedule(write_date):
                     'k': k, 'day': f'{th.month:02d}/{th.day:02d} ({DOW[th.weekday()]})',
                     'time': '', 'time_note': '장 마감 기준',
                     'country': '국내', 'item': '코스피200 선물·옵션 동시만기', 'detail': '',
-                    'watch': WATCH['코스피200 선물·옵션 동시만기'], 'status': '규칙 계산',
-                    'kind': 'calc', 'source': '둘째 목요일 규칙 계산 (거래소 공지 재확인 안 함)',
+                    'watch': WATCH['코스피200 선물·옵션 동시만기'], 'status': '규칙 계산 · 거래소 공지 확인 필요',
+                    'kind': 'calc', 'source': '둘째 목요일 규칙 계산',
                 })
 
     rows.sort(key=lambda r: r['k'])
