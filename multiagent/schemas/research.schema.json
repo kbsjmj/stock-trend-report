@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "research_us.json / research_kr.json (2a·2b 조사 에이전트 출력)",
+  "type": "object",
+  "required": ["market", "date", "queries", "factors", "conflicts", "media_count", "rejected"],
+  "properties": {
+    "market": {"enum": ["us", "kr"]},
+    "date": {"type": "string", "pattern": "^\\d{8}$", "description": "기준일 YYYYMMDD"},
+    "queries": {"type": "array", "items": {"type": "string"}, "minItems": 6, "description": "서로 다른 검색어 6개 이상"},
+    "factors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["direction", "summary", "detail", "sources", "unsourced"],
+        "properties": {
+          "direction": {"enum": ["up", "down"]},
+          "summary": {"type": "string", "description": "핵심 요약 후보. '출처 미확보' 금지"},
+          "detail": {"type": "string"},
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["media", "url", "published", "opened"],
+              "properties": {
+                "media": {"type": "string"},
+                "url": {"type": "string"},
+                "published": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}"},
+                "opened": {"type": "boolean", "description": "원문을 실제로 열어 읽었는지"},
+                "quote": {"type": "string", "description": "근거가 된 문장(짧게)"}
+              }
+            }
+          },
+          "figures": {"type": "object", "description": "기사에 나온 수치(기사 표기 그대로)"},
+          "data_figures": {"type": "object", "description": "데이터 파일 값(그대로)"},
+          "unsourced": {"type": "boolean"}
+        }
+      }
+    },
+    "conflicts": {"type": "array", "items": {"type": "string"}},
+    "media_count": {"type": "integer", "minimum": 0},
+    "rejected": {"type": "array", "items": {"type": "object", "properties": {"url": {"type": "string"}, "reason": {"type": "string"}}}}
+  }
+}

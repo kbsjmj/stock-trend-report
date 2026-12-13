@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "narrative_draft.json (원본 narrative/<키>.json 과 같은 형식)",
+  "type": "object",
+  "required": ["us", "kr"],
+  "additionalProperties": false,
+  "properties": {
+    "us": {"type": "array", "items": {"type": "string"}, "minItems": 2},
+    "kr": {"type": "array", "items": {"type": "string"}, "minItems": 2}
+  }
+}

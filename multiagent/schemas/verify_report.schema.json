@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "verify_report.json (4 검증 에이전트 출력)",
+  "type": "object",
+  "required": ["key", "date", "attempt", "verdict", "script_result", "problems"],
+  "properties": {
+    "key": {"type": "string"},
+    "date": {"type": "string", "pattern": "^\\d{8}$"},
+    "attempt": {"type": "integer", "minimum": 1, "description": "몇 번째 원고에 대한 검증인지"},
+    "verdict": {"enum": ["pass", "reject"]},
+    "script_result": {"enum": ["pass", "fail"], "description": "check_narrative.py 결과"},
+    "problems": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["code", "where", "msg"],
+        "properties": {
+          "code": {"type": "string", "description": "E_* (스크립트) 또는 C_* (문맥 판단)"},
+          "where": {"type": "string"},
+          "msg": {"type": "string"},
+          "fix_hint": {"type": "string"}
+        }
+      }
+    }
+  }
+}
