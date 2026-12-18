@@ -27,7 +27,7 @@ ul { margin:3px 0; padding-left:1.2em; } li { margin-bottom:2px; }
 .src li { font-size:8.5pt; word-break:break-all; }
 .chart { margin:4px 0; page-break-inside:avoid; break-inside:avoid; }
 .chart img { max-height:6.2cm; width:100%; object-fit:contain; }
-.keep { page-break-inside:avoid; break-inside:avoid; }
+.keep { }
 .pbrk { border-top:1px dotted #d92d20; margin:14px 0 10px; position:relative; }
 .pbrk span { position:absolute; right:0; top:-9px; background:#fff; color:#d92d20; font-size:8pt; padding:0 4px; }
 @media print { .pbrk { display:none; } }
